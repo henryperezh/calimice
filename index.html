@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cali MICE: Entre Patrimonio y Cultura</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}html,body{height:auto;}
+:root{
+  --verde:#1a7a2a;--verde2:#25a83a;--amarillo:#f5c800;--naranja:#f57c00;
+  --morado:#7b1fa2;--azul:#1565c0;--teal:#00796b;--rojo:#e53935;
+  --bg:#f5f5f0;--card:#ffffff;--txt:#1a1a1a;--txt2:#555;--borde:#e0e0d8;
+  /* ENCUESTA PALETTE */
+  --eq1:#e53935;--eq2:#f57c00;--eq3:#7b1fa2;--eq4:#1565c0;--eq5:#00796b;
+  --eq6:#d81b60;--eq7:#e53935;--eq8:#6a1b9a;--eq9:#0277bd;--eq10:#2e7d32;
+}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:hidden;font-size:16px;}
+.app{max-width:430px;margin:0 auto;padding:0;}
+.screen{display:none;}
+.screen.activo{display:block;padding-bottom:0;}
+
+/* BIENVENIDA */
+.hero{background:linear-gradient(160deg,#0d3d1a 0%,#1a7a2a 45%,#f5c800 100%);padding:3rem 1.5rem 2rem;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(245,200,0,0.15);}
+.hero::after{content:'';position:absolute;bottom:-40px;left:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.hero-badge{display:inline-block;background:rgba(255,255,255,0.2);color:#fff;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:1rem;position:relative;z-index:1;}
+.hero-title{font-size:26px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;z-index:1;text-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.hero-title span{color:#f5c800;}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);margin-bottom:2rem;position:relative;z-index:1;}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:2rem;position:relative;z-index:1;}
+.hstat{background:rgba(0,0,0,0.2);border-radius:12px;padding:0.75rem 0.5rem;text-align:center;}
+.hstat-n{font-size:18px;font-weight:700;color:#f5c800;}
+.hstat-l{font-size:10px;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+.btn-start{width:100%;padding:16px;background:#f5c800;color:#0d1f0d;font-size:16px;font-weight:700;border:none;border-radius:16px;cursor:pointer;letter-spacing:0.02em;position:relative;z-index:1;box-shadow:0 4px 20px rgba(245,200,0,0.4);}
+.btn-start:active{transform:scale(0.97);}
+.intro-cards{padding:1rem 1rem 0;}
+.intro-card{background:var(--card);border-radius:16px;padding:1rem 1.25rem;margin-bottom:0.75rem;border:1px solid var(--borde);display:flex;align-items:flex-start;gap:12px;}
+.intro-icon{font-size:24px;flex-shrink:0;margin-top:2px;}
+.intro-card h3{font-size:14px;font-weight:600;margin-bottom:3px;}
+.intro-card p{font-size:12px;color:var(--txt2);line-height:1.5;}
+
+/* CABECERA PARADA */
+.parada-top{padding:1rem 1rem 0.75rem;position:relative;}
+.pt-inner{border-radius:20px;padding:0.9rem 1.1rem 0.75rem;color:#fff;position:relative;overflow:hidden;}
+.pt-inner::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.1);}
+.pt-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;}
+.pt-num{font-size:15px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.85;}
+.pt-hora{font-size:15px;font-weight:600;background:rgba(255,255,255,0.2);padding:3px 12px;border-radius:20px;}
+.pt-nombre{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:4px;}
+.pt-act{font-size:15px;opacity:0.85;margin-bottom:8px;}
+.pt-modo{display:inline-flex;align-items:center;gap:5px;font-size:15px;background:rgba(255,255,255,0.18);padding:4px 12px;border-radius:20px;}
+.pt-tiempo{float:right;font-size:15px;background:rgba(0,0,0,0.2);padding:4px 12px;border-radius:20px;}
+.gps-status{margin:0.4rem 1rem;padding:0.5rem 0.9rem;border-radius:12px;font-size:15px;display:flex;align-items:center;gap:8px;}
+.gps-buscando{background:#fff9e0;border:1px solid #f5c800;color:#7a5a00;}
+.gps-cerca{background:#e6f7ec;border:1px solid #25a83a;color:#0d5a1a;}
+.gps-lejos{background:#fff0f0;border:1px solid #e53935;color:#7a0a0a;}
+.gps-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.gps-dot.amarillo{background:#f5c800;}
+.gps-dot.verde{background:#25a83a;animation:pulso 1.5s infinite;}
+.gps-dot.rojo{background:#e53935;}
+@keyframes pulso{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.3);}}
+.prog-wrap{padding:0 1rem;margin-bottom:0.3rem;}
+.prog-dots{display:flex;align-items:center;justify-content:center;gap:0;}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--borde);transition:all 0.3s;flex-shrink:0;}
+.prog-dot.hecha{background:var(--verde2);}
+.prog-dot.actual{background:var(--amarillo);transform:scale(1.5);box-shadow:0 0 0 3px rgba(245,200,0,0.3);}
+.prog-linea{flex:1;height:2px;background:var(--borde);}
+.prog-linea.hecha{background:var(--verde2);}
+.prog-txt{text-align:center;font-size:14px;color:var(--txt2);margin-top:6px;}
+.dato-card{margin:0 1rem 0.6rem;background:linear-gradient(135deg,#fff9e0,#fffbe8);border:1.5px solid #f5c800;border-radius:12px;padding:0.65rem 0.9rem;}
+.dato-lbl{font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:#b8860b;font-weight:700;margin-bottom:5px;}
+.dato-txt{font-size:15px;color:#4a3800;line-height:1.6;}
+.foto-sec{margin:0 1rem 0.5rem;}
+.foto-zona{border:2px dashed var(--borde);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;background:var(--card);transition:border-color 0.2s;}
+.foto-zona.tiene{border-style:solid;border-color:var(--verde2);}
+.foto-zona img{width:100%;max-height:240px;object-fit:cover;display:block;}
+.foto-placeholder{padding:1rem 1rem;text-align:center;}
+.foto-icono{font-size:34px;margin-bottom:6px;}
+.foto-ph-txt{font-size:16px;color:var(--txt);font-weight:500;margin-bottom:2px;}
+.foto-ph-sub{font-size:14px;color:var(--txt2);}
+.foto-cambiar{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;}
+input[type=file]{display:none;}
+.tags{display:flex;flex-wrap:wrap;gap:4px;padding:0 1rem;margin-bottom:0.4rem;}
+.tag{font-size:13px;padding:5px 13px;border-radius:20px;font-weight:600;}
+.tv{background:#d4f0d4;color:#0d4a0d;}
+.ta{background:#fff3b0;color:#6a4a00;}
+.tn{background:#ffe0b2;color:#6a2a00;}
+.tm{background:#ead5f5;color:#3a0a6a;}
+.taz{background:#d0e8ff;color:#0a2a6a;}
+.tt{background:#c0f0e8;color:#003a30;}
+.nav-fija{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg);padding:0.5rem 1rem 0.75rem;z-index:500;}
+.nav-btns{display:flex;gap:8px;}
+.btn-back{padding:14px 20px;border-radius:14px;border:1.5px solid var(--borde);background:var(--card);color:var(--txt);font-size:16px;cursor:pointer;flex-shrink:0;}
+.btn-next{flex:1;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--verde),var(--verde2));color:#fff;font-size:16px;font-weight:600;cursor:pointer;}
+.btn-next:disabled{opacity:0.4;}
+.btn-back:active,.btn-next:active{transform:scale(0.97);}
+
+/* FINAL */
+.final-hero{background:linear-gradient(160deg,#6a0dad,#e53935,#f57c00);padding:1.2rem 1.5rem 1rem;text-align:center;color:#fff;}
+.final-emoji{font-size:36px;margin-bottom:0.3rem;}
+.final-title{font-size:20px;font-weight:700;margin-bottom:0.15rem;}
+.final-sub{font-size:12px;opacity:0.9;margin-bottom:0;}
+.final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 1rem;margin:0.5rem 0;}
+.fstat{background:var(--card);border-radius:10px;padding:0.4rem;text-align:center;border:1px solid var(--borde);}
+.fstat-n{font-size:18px;font-weight:700;color:var(--txt);}
+.fstat-l{font-size:9px;color:var(--txt2);text-transform:uppercase;margin-top:1px;}
+.album-title{font-size:13px;font-weight:700;padding:0 1rem;margin-bottom:0.4rem;}
+.album-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;padding:0 1rem;margin-bottom:0.75rem;}
+.aitem{border-radius:8px;overflow:hidden;aspect-ratio:1;position:relative;background:var(--bg);border:1px solid var(--borde);}
+.aitem img{width:100%;height:100%;object-fit:cover;}
+.aitem-lbl{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.75));padding:8px 8px 6px;font-size:10px;color:#fff;line-height:1.3;}
+.aitem-empty{display:flex;align-items:center;justify-content:center;font-size:28px;}
+.btn-salir{width:calc(100% - 2rem);margin:0 1rem 8px;padding:15px;background:#333;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-salir:active{transform:scale(0.97);}
+.btn-encuesta{width:calc(100% - 2rem);margin:0 1rem 8px;padding:15px;background:linear-gradient(135deg,#e53935,#f57c00);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-wa{width:calc(100% - 2rem);margin:0 1rem 8px;padding:15px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-ig{width:calc(100% - 2rem);margin:0 1rem;padding:15px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-wa:active,.btn-dl:active,.btn-encuesta:active{transform:scale(0.97);}
+
+/* ══════════════════════════════════
+   ENCUESTA — ESTILO SITUR VIBRANTE
+   ══════════════════════════════════ */
+.eq-screen{display:none;flex-direction:column;min-height:100vh;background:#f4f4f8;}
+.eq-screen.activo{display:flex;}
+
+/* Header dinámico por pregunta */
+.eq-header{padding:1.5rem 1.25rem 1.25rem;text-align:center;position:relative;flex-shrink:0;}
+.eq-logo-box{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.22);border-radius:14px;padding:7px 14px;margin-bottom:0.75rem;}
+.eq-logo-icon{font-size:20px;}
+.eq-logo-txt{font-size:12px;font-weight:700;color:#fff;letter-spacing:0.04em;}
+.eq-header-title{font-size:18px;font-weight:700;color:#fff;line-height:1.25;margin-bottom:3px;text-shadow:0 1px 6px rgba(0,0,0,0.2);}
+.eq-header-sub{font-size:11px;color:rgba(255,255,255,0.82);font-style:italic;}
+
+/* Barra de progreso */
+.eq-prog-bar{height:4px;background:rgba(255,255,255,0.25);flex-shrink:0;}
+.eq-prog-fill{height:100%;background:#fff;border-radius:0 2px 2px 0;transition:width 0.4s ease;}
+
+/* Cuerpo de la pregunta */
+.eq-body{flex:1;padding:1.25rem 1.25rem 1rem;background:#fff;border-radius:24px 24px 0 0;margin-top:-16px;overflow-y:auto;}
+.eq-paso{font-size:12px;color:#aaa;text-align:right;margin-bottom:0.75rem;font-weight:500;}
+.eq-emoji{font-size:40px;text-align:center;margin-bottom:0.75rem;display:block;}
+.eq-pregunta{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:1.25rem;line-height:1.4;}
+
+/* Chips / píldoras */
+.eq-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1.5rem;}
+.eq-chip{padding:9px 16px;border-radius:30px;border:1.5px solid #ddd;background:#fff;font-size:13px;font-weight:500;color:#333;cursor:pointer;transition:all 0.18s;-webkit-tap-highlight-color:transparent;}
+.eq-chip:active{transform:scale(0.95);}
+.eq-chip.sel{color:#fff;border-color:transparent;}
+
+/* Colores de selección por pregunta */
+.eq-color-1 .eq-chip.sel{background:#e53935;}
+.eq-color-2 .eq-chip.sel{background:#f57c00;}
+.eq-color-3 .eq-chip.sel{background:#7b1fa2;}
+.eq-color-4 .eq-chip.sel{background:#1565c0;}
+.eq-color-5 .eq-chip.sel{background:#00796b;}
+.eq-color-6 .eq-chip.sel{background:#d81b60;}
+.eq-color-7 .eq-chip.sel{background:#6a1b9a;}
+.eq-color-8 .eq-chip.sel{background:#0277bd;}
+.eq-color-9 .eq-chip.sel{background:#558b2f;}
+.eq-color-10 .eq-chip.sel{background:#e53935;}
+
+/* Estrellas */
+.eq-stars{display:flex;justify-content:center;gap:12px;margin-bottom:1.5rem;}
+.eq-star{font-size:36px;cursor:pointer;transition:transform 0.15s;filter:grayscale(1);opacity:0.35;}
+.eq-star.sel{filter:grayscale(0);opacity:1;transform:scale(1.15);}
+.eq-star:active{transform:scale(0.9);}
+
+/* Texto libre */
+.eq-textarea{width:100%;border:1.5px solid #e0e0e0;border-radius:14px;padding:12px 14px;font-size:14px;font-family:inherit;color:#333;resize:none;outline:none;min-height:100px;margin-bottom:1.5rem;background:#fafafa;}
+.eq-textarea:focus{border-color:#7b1fa2;background:#fff;}
+
+/* Botones navegación */
+.eq-nav{display:flex;gap:10px;padding:0 1.25rem 1.5rem;background:#fff;flex-shrink:0;}
+.eq-btn-back{padding:14px 20px;border-radius:14px;border:1.5px solid #ddd;background:#fff;color:#555;font-size:14px;cursor:pointer;flex-shrink:0;font-weight:500;}
+.eq-btn-next{flex:1;padding:14px;border-radius:14px;border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;}
+.eq-btn-next:disabled{opacity:0.35;}
+.eq-btn-back:active,.eq-btn-next:active{transform:scale(0.97);}
+
+/* Gracias */
+.eq-gracias{text-align:center;padding:2.5rem 1.5rem;}
+.eq-gracias-emoji{font-size:64px;margin-bottom:1rem;}
+.eq-gracias-title{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:0.5rem;}
+.eq-gracias-sub{font-size:14px;color:#666;line-height:1.6;margin-bottom:2rem;}
+.eq-gracias-badge{display:inline-block;background:#f3e8ff;color:#6a1b9a;font-size:12px;font-weight:600;padding:6px 18px;border-radius:20px;margin-bottom:2rem;}
+
+
+/* MODAL RECOMENDACIONES */
+#rec-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:10000;}
+#rec-overlay.on{display:block;}
+#rec-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-radius:16px 16px 0 0;z-index:10001;}
+#rec-head{background:linear-gradient(135deg,#e53935,#f57c00);border-radius:16px 16px 0 0;padding:0.9rem 1rem;color:#fff;display:flex;align-items:center;gap:8px;}
+#rec-head h2{font-size:14px;font-weight:700;flex:1;margin:0;}
+#rec-head p{font-size:11px;opacity:0.85;margin:2px 0 0;}
+#rec-head-txt{flex:1;}
+#rec-x{background:rgba(255,255,255,0.25);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0;}
+#rec-list{padding:0.5rem 1rem;}
+.ri{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:12px;color:#222;line-height:1.45;}
+.ri:last-child{border-bottom:none;}
+.rn{min-width:18px;height:18px;border-radius:50%;background:#e53935;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+#rec-ok{display:block;margin:0.5rem 1rem 1rem;padding:12px;background:linear-gradient(135deg,#e53935,#f57c00);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;width:calc(100% - 2rem);}
+#fab-rec{position:fixed;bottom:80px;right:16px;width:48px;height:48px;border-radius:50%;background:#e53935;border:2px solid #fff;box-shadow:0 3px 10px rgba(229,57,53,0.6);cursor:pointer;font-size:20px;color:#fff;z-index:499;display:flex;align-items:center;justify-content:center;}
+
+/* MAPA */
+.btn-mapa{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2rem);margin:0 1rem 0.75rem;padding:12px;border-radius:14px;border:1.5px solid var(--borde);background:var(--card);color:var(--txt);font-size:14px;font-weight:600;cursor:pointer;}
+.btn-mapa:active{transform:scale(0.97);}
+
+
+
+
+#mapa-contenedor{height:calc(100vh - 120px);width:100%;}
+
+
+
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#0d1f0d;color:#f5c800;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+<!-- BIENVENIDA -->
+<div class="screen activo" id="s-bienvenida">
+  <div class="hero">
+    <div class="hero-badge">Turismo MICE · Santiago de Cali</div>
+    <div class="hero-title">Cali MICE: Entre <span>Patrimonio</span> y Cultura</div>
+    <div class="hero-sub">Identidad, Sabor y Ritmo · Ruta Cultural Experiencial</div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n">6PM</div><div class="hstat-l">Inicio</div></div>
+      <div class="hstat"><div class="hstat-n">10PM</div><div class="hstat-l">Cierre</div></div>
+      <div class="hstat"><div class="hstat-n">8</div><div class="hstat-l">Paradas</div></div>
+      <div class="hstat"><div class="hstat-n">4h</div><div class="hstat-l">Duración</div></div>
+    </div>
+    <button class="btn-start" onclick="iniciar()">▶ Comenzar experiencia</button>
+  </div>
+  <div class="intro-cards">
+    <div class="intro-card"><div class="intro-icon">📍</div><div><h3>Georreferenciación activa</h3><p>Cada parada se activa automáticamente cuando llegues al lugar.</p></div></div>
+    <div class="intro-card"><div class="intro-icon">📸</div><div><h3>Registra tus momentos</h3><p>Toma una foto en cada parada. Al final recibirás un álbum del recorrido.</p></div></div>
+    <div class="intro-card"><div class="intro-icon">📲</div><div><h3>Comparte tu experiencia</h3><p>Al terminar podrás compartir tu álbum y calificar la ruta.</p></div></div>
+  </div>
+</div>
+
+<!-- PARADA -->
+<div class="screen" id="s-parada" style="padding-bottom:120px;">
+  <div class="parada-top">
+    <div class="pt-inner" id="pt-inner">
+      <div class="pt-row">
+        <span class="pt-num" id="pt-num">Parada 1 de 7</span>
+        <span class="pt-hora" id="pt-hora">6:00 PM</span>
+      </div>
+      <div class="pt-nombre" id="pt-nombre">—</div>
+      <div class="pt-act" id="pt-act">—</div>
+      <span class="pt-modo" id="pt-modo">—</span>
+      <span class="pt-tiempo" id="pt-tiempo">—</span>
+    </div>
+  </div>
+  <div class="gps-status gps-buscando" id="gps-box">
+    <div class="gps-dot amarillo" id="gps-dot"></div>
+    <span id="gps-txt">Buscando tu ubicación GPS...</span>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-dots" id="prog-dots"></div>
+    <div class="prog-txt" id="prog-txt">0% completado</div>
+  </div>
+  <div class="dato-card">
+    <div class="dato-lbl">💡 Dato del lugar</div>
+    <div class="dato-txt" id="dato-txt">—</div>
+  </div>
+  <div style="margin:0 1rem 0.75rem;border-radius:16px;overflow:hidden;height:240px;border:1px solid var(--borde);" id="mapa-inline"></div>
+  <div class="foto-sec">
+    <div class="foto-zona" id="foto-zona" onclick="document.getElementById('finput').click()">
+      <div class="foto-placeholder" id="fph">
+        <div class="foto-icono">📷</div>
+        <div class="foto-ph-txt">Registra tu momento aquí</div>
+        <div class="foto-ph-sub">Toca para tomar o subir una foto</div>
+      </div>
+      <img id="fpreview" src="" alt="Tu foto" style="display:none">
+      <div class="foto-cambiar" id="fcambiar" style="display:none">✏️ Cambiar foto</div>
+    </div>
+    <input type="file" id="finput" accept="image/*" capture="environment" onchange="cargarFoto(event)">
+  </div>
+  <div class="tags" id="tags-wrap"></div>
+  <div class="nav-fija">
+    <div class="nav-btns">
+      <button class="btn-back" id="btn-back" onclick="navParada(-1)">← Atrás</button>
+      <button class="btn-next" id="btn-next" onclick="navParada(1)">Siguiente parada →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTÓN REC -->
+<button id="fab-rec" onclick="recAbrir()">📋</button>
+
+<!-- FINAL -->
+<div class="screen" id="s-final">
+  <div class="final-hero">
+    <div class="final-emoji">🏆</div>
+    <div class="final-title">¡Completaste la ruta!</div>
+    <div class="final-sub">Recorriste Cali MICE de principio a fin</div>
+  </div>
+  <div class="final-stats">
+    <div class="fstat"><div class="fstat-n">8</div><div class="fstat-l">Paradas</div></div>
+    <div class="fstat"><div class="fstat-n">4h</div><div class="fstat-l">Experiencia</div></div>
+    <div class="fstat"><div class="fstat-n" id="fstat-fotos">0</div><div class="fstat-l">Fotos</div></div>
+  </div>
+  <div class="album-title">📸 Tu álbum del recorrido</div>
+  <div class="album-grid" id="album-grid"></div>
+  <div id="btns-final">
+    <button class="btn-encuesta" onclick="iniciarEncuesta()">📋 Calificar experiencia</button>
+  </div>
+</div>
+
+<!-- ENCUESTA -->
+<div class="eq-screen" id="s-encuesta">
+  <!-- Header -->
+  <div class="eq-header" id="eq-header">
+    <div class="eq-logo-box">
+      <span class="eq-logo-icon">🗺️</span>
+      <span class="eq-logo-txt">Cali MICE: Entre Patrimonio y Cultura</span>
+    </div>
+    <div class="eq-header-title">Tu opinión mejora la ruta</div>
+  </div>
+  <div class="eq-prog-bar"><div class="eq-prog-fill" id="eq-prog-fill" style="width:10%"></div></div>
+
+  <!-- Cuerpo preguntas -->
+  <div class="eq-body" id="eq-body">
+    <div class="eq-paso" id="eq-paso">Paso 1 de 10</div>
+    <span class="eq-emoji" id="eq-emoji">⭐</span>
+    <div class="eq-pregunta" id="eq-pregunta">—</div>
+    <div id="eq-opciones"></div>
+  </div>
+
+  <!-- Cuerpo gracias (oculto) -->
+  <div class="eq-body" id="eq-gracias-body" style="display:none;">
+    <div class="eq-gracias">
+      <div class="eq-gracias-emoji">🎉</div>
+      <div class="eq-gracias-title">¡Gracias por tu opinión!</div>
+      <div class="eq-gracias-sub">Tu retroalimentación contribuye a la mejora continua de la Ruta Cultural MICE de Cali y al fortalecimiento del turismo en la ciudad.</div>
+    </div>
+  </div>
+
+  <!-- Navegación -->
+  <div class="eq-nav" id="eq-nav">
+    <button class="eq-btn-back" id="eq-btn-back" onclick="navEncuesta(-1)">← Atrás</button>
+    <button class="eq-btn-next" id="eq-btn-next" onclick="navEncuesta(1)">Siguiente →</button>
+  </div>
+</div>
+
+</div>
+
+
+<!-- MODAL RECOMENDACIONES -->
+<div id="rec-overlay" onclick="if(event.target===this)recCerrar()"></div>
+<div id="rec-sheet">
+  <div id="rec-head">
+    <div id="rec-head-txt">
+      <h2>📋 Antes de comenzar</h2>
+      <p>Lee estas recomendaciones para tu seguridad y disfrute</p>
+    </div>
+    <button id="rec-x" onclick="recCerrar()">✕</button>
+  </div>
+  <div id="rec-list"></div>
+  <button id="rec-ok" onclick="recCerrar()">✔ Entendido, ¡vamos!</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const REC = [
+  "Use calzado cerrado y cómodo",
+  "Porte su documento de identidad en lugar seguro durante todo el recorrido",
+  "Informe sus condiciones médicas preexistentes y alergias alimentarias al momento de realizar la reserva",
+  "Lleve su medicación de uso regular",
+  "Mantenga sus pertenencias personales seguras en todo momento",
+  "El consumo de alcohol está permitido únicamente en los momentos habilitados dentro de la programación",
+  "No se permite el consumo de sustancias psicoactivas ni fumar en zonas restringidas",
+  "Se respetará la capacidad de carga en cada atractivo en cumplimiento de las políticas de sostenibilidad turística",
+  "Mantenga puntualidad en las actividades programadas para garantizar el adecuado desarrollo de las experiencias"
+];
+
+function recAbrir() {
+  document.getElementById('rec-list').innerHTML = REC.map((r,i)=>
+    '<div class="ri"><span class="rn">'+(i+1)+'</span>'+r+'</div>'
+  ).join('');
+  document.getElementById('rec-overlay').className = 'on';
+  document.getElementById('rec-sheet').style.display = 'block';
+}
+
+function recCerrar() {
+  document.getElementById('rec-overlay').className = '';
+  document.getElementById('rec-sheet').style.display = 'none';
+}
+
+window.addEventListener('load', function() {
+  document.getElementById('rec-sheet').style.display = 'none';
+  recAbrir();
+});
+
+
+const PARADAS = [
+  {lat:3.45525,lng:-76.53379,hora:"6:00 PM",tiempo:"10 min",nombre:"Monumento Simón Bolívar → Iglesia La Ermita",act:"Inicio del recorrido a pie — centro histórico de Cali",modo:"🚶 A pie",color:["#1a5a2a","#25a83a"],dato:"El Monumento a Simón Bolívar se encuentra en el corazón del centro histórico de Cali, sobre la Avenida 2 Norte, junto al Parque del Correo. Desde aquí comienza el recorrido hacia La Ermita.",tags:[{t:"Patrimonio colonial",c:"tv"},{t:"Centro histórico",c:"taz"},{t:"Arquitectura gótica",c:"tm"}]},
+  {lat:3.45394,lng:-76.53215,hora:"6:10 PM",tiempo:"15 min",nombre:"Iglesia La Ermita → Bulevar del Río",act:"Recorrido por el Bulevar del Río",modo:"🚶 A pie",color:["#0d4a6a","#1565c0"],dato:"El Bulevar del Río es una transformación urbana de 1,2 km que recuperó el espacio público a orillas del río Cali. Hoy es uno de los corredores culturales más vibrantes de la ciudad.",tags:[{t:"Espacio público",c:"tt"},{t:"Arte mural",c:"tn"},{t:"Río Cali",c:"taz"}]},
+  {lat:3.45257,lng:-76.53520,hora:"6:25 PM",tiempo:"40 min",nombre:"Establecimiento Jacaranda",act:"Cóctel de viche + flash mob + clase de salsa",modo:"🕺 Experiencia",color:["#7b1fa2","#9c27b0"],dato:"La salsa caleña se distingue por bailarse 'en el puesto': pasos cortos, rápidos y precisos. Es declarada Patrimonio Cultural Inmaterial por el Ministerio de Cultura de Colombia.",tags:[{t:"Salsa caleña",c:"tn"},{t:"Flash mob",c:"ta"},{t:"Cóctel de viche",c:"tv"},{t:"Experiencia sensorial",c:"tm"}]},
+  {lat:3.45141,lng:-76.54303,hora:"7:05 PM",tiempo:"10 min",nombre:"Gato de Tejada",act:"Escultura icónica junto al río Cali (desde el bus)",modo:"🚌 En bus",color:["#5a3a00","#e65100"],dato:"El Gato de Tejada es una escultura de bronce de 5 metros junto al río Cali, obra del maestro Hernando Tejada. Es uno de los símbolos más reconocidos y queridos de la ciudad.",tags:[{t:"Arte contemporáneo",c:"tn"},{t:"Hernando Tejada",c:"tt"},{t:"Río Cali",c:"taz"}]},
+  {lat:3.44915,lng:-76.54533,hora:"7:15 PM",tiempo:"10 min",nombre:"Estatua de Sebastián de Belalcázar",act:"Fundador de Cali — vista panorámica desde el bus",modo:"🚌 En bus",color:["#6a3a00","#bf360c"],dato:"La estatua de Sebastián de Belalcázar conmemora la fundación de Santiago de Cali el 25 de julio de 1536. Está ubicada en el cerro San Antonio con vista panorámica al centro de la ciudad.",tags:[{t:"Historia fundacional",c:"tv"},{t:"Siglo XVI",c:"tm"},{t:"Mirador",c:"taz"}]},
+  {lat:3.43588,lng:-76.56480,hora:"7:25 PM",tiempo:"30 min",nombre:"Ecoparque Cristo Rey (1.480 m s.n.m.)",act:"Plaza libre, fotos y mirador panorámico",modo:"🚶 A pie",color:["#0d3a6a","#1565c0"],dato:"El Cristo Rey mide 26 metros y fue inaugurado el 25 de octubre de 1953. Pesa 464 toneladas de hierro y concreto. Desde aquí se puede ver toda la ciudad de Cali.",tags:[{t:"Mirador 360°",c:"taz"},{t:"Fotografía",c:"ta"},{t:"1.480 m s.n.m.",c:"tv"}]},
+  {lat:3.44754,lng:-76.54172,hora:"7:55 PM",tiempo:"35 min",nombre:"Barrio San Antonio",act:"Narración histórica en el bus + fotos en la Iglesia",modo:"🚌 Bus + 🚶 Pie",color:["#4a0a7a","#7b1fa2"],dato:"San Antonio es el barrio bohemio de Cali. La Iglesia de San Antonio, construida en 1747, es la más antigua de la ciudad.",tags:[{t:"Bohemia caleña",c:"tm"},{t:"Calles empedradas",c:"tt"},{t:"Narración histórica",c:"ta"},{t:"Siglo XIX",c:"tn"}]},
+  {lat:3.44758,lng:-76.53887,hora:"8:35 PM",tiempo:"60 min",nombre:"Restaurante Valle Pacífico Ancestral",act:"Gastronomía del Pacífico + música en vivo",modo:"🎶 Experiencia",color:["#3a1a00","#e65100"],dato:"La marimba de chonta fue declarada Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO en 2015. El Pacífico colombiano tiene una de las cocinas más ricas de América Latina.",tags:[{t:"Gastronomía Pacífico",c:"tn"},{t:"Marimba UNESCO",c:"tv"},{t:"Identidad afrocolombiana",c:"tt"},{t:"Música en vivo",c:"tm"}]}
+];
+
+/* ── ENCUESTA ── */
+const PREGUNTAS = [
+  {
+    id:1, tipo:"chips", multi:false,
+    emoji:"🌟", color:"eq-color-1",
+    header:{bg:"linear-gradient(135deg,#e53935,#f57c00)", title:"Calidad del servicio"},
+    pregunta:"¿Cómo calificarías el desempeño del guía turístico?",
+    nota:"NTC 6507 · Num. 8.1",
+    opciones:["⭐ Excelente","✅ Muy bueno","👍 Bueno","😐 Regular","👎 Deficiente"]
+  },
+  {
+    id:2, tipo:"chips", multi:false,
+    emoji:"🚌",color:"eq-color-2",
+    header:{bg:"linear-gradient(135deg,#f57c00,#ffd54f)", title:"Logística del recorrido"},
+    pregunta:"¿Cómo evalúas la logística del recorrido?",
+    nota:"Transporte, puntualidad, accesibilidad",
+    opciones:["⭐ Excelente","✅ Muy buena","👍 Buena","😐 Regular","👎 Deficiente"]
+  },
+  {
+    id:3, tipo:"chips", multi:false,
+    emoji:"🧠",color:"eq-color-3",
+    header:{bg:"linear-gradient(135deg,#7b1fa2,#e91e63)", title:"Experiencia memorable"},
+    pregunta:"¿Aprendiste algo nuevo sobre la historia e identidad de Cali?",
+    nota:"Dimensión: Conocimiento · Modelo MTE",
+    opciones:["Totalmente","Bastante","Algo","Poco","Nada"]
+  },
+  {
+    id:4, tipo:"chips", multi:false,
+    emoji:"🎶",color:"eq-color-4",
+    header:{bg:"linear-gradient(135deg,#1565c0,#00bcd4)", title:"Disfrute y emoción"},
+    pregunta:"La salsa, la gastronomía y la música ¿te generaron emociones positivas?",
+    nota:"Dimensión: Hedonismo · Modelo MTE",
+    opciones:["Totalmente","Bastante","Algo","Poco","Nada"]
+  },
+  {
+    id:5, tipo:"chips", multi:false,
+    emoji:"🌿",color:"eq-color-5",
+    header:{bg:"linear-gradient(135deg,#00796b,#43a047)", title:"Autenticidad y novedad"},
+    pregunta:"¿Las experiencias te parecieron auténticas y distintas al turismo convencional?",
+    nota:"Dimensión: Autenticidad · Modelo MTE",
+    opciones:["Totalmente","Bastante","Algo","Poco","Nada"]
+  },
+  {
+    id:6, tipo:"chips", multi:false,
+    emoji:"⭐",color:"eq-color-6",
+    header:{bg:"linear-gradient(135deg,#d81b60,#f57c00)", title:"Satisfacción global"},
+    pregunta:"En general, ¿qué tan satisfecho/a quedaste con la ruta?",
+    nota:"Evaluación global del producto",
+    opciones:["Muy satisfecho/a","Satisfecho/a","Neutral","Insatisfecho/a","Muy insatisfecho/a"]
+  },
+  {
+    id:7, tipo:"chips", multi:false,
+    emoji:"⏱️",color:"eq-color-7",
+    header:{bg:"linear-gradient(135deg,#6a1b9a,#e53935)", title:"Duración del recorrido"},
+    pregunta:"¿La duración de 4 horas aprox. te pareció adecuada?",
+    nota:"Evaluación logística del producto",
+    opciones:["Muy corto","Corto","Adecuado","Largo","Muy largo"]
+  },
+  {
+    id:8, tipo:"chips", multi:false,
+    emoji:"📍",color:"eq-color-8",
+    header:{bg:"linear-gradient(135deg,#0277bd,#00acc1)", title:"Parada favorita"},
+    pregunta:"¿Cuál parada te generó mayor impacto o recordación?",
+    nota:"Solo una opción",
+    opciones:["🏔️ Cristo Rey","🌊 Bulevar del Río","🏘️ San Antonio","🍽️ Galería Alameda","💃 Experiencia de salsa"]
+  },
+  {
+    id:9, tipo:"chips", multi:false,
+    emoji:"🔁",color:"eq-color-9",
+    header:{bg:"linear-gradient(135deg,#558b2f,#00796b)", title:"Recomendación"},
+    pregunta:"¿Recomendarías esta ruta a colegas o asistentes de futuros eventos en Cali?",
+    nota:"Intención de recomendación",
+    opciones:["Sí, con certeza","Probablemente sí","Tal vez","Probablemente no","No"]
+  },
+  {
+    id:10, tipo:"texto",
+    emoji:"✏️",color:"eq-color-10",
+    header:{bg:"linear-gradient(135deg,#b71c1c,#880e4f)", title:"Mejora continua"},
+    pregunta:"¿Qué cambiarías o mejorarías en la ruta?",
+    nota:"NTC 6507 · Num. 8.2 · Mejora continua",
+    placeholder:"Comparte tu sugerencia aquí..."
+  }
+];
+
+let respuestas = {};
+let preguntaActual = 0;
+let paradaActual = 0;
+const fotos = new Array(PARADAS.length).fill(null);
+let watchId = null;
+
+function iniciar() {
+  mostrarScreen('s-parada');
+  renderParada();
+  iniciarGPS();
+}
+
+function mostrarScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('activo'));
+  document.querySelectorAll('.eq-screen').forEach(s => s.classList.remove('activo'));
+  const el = document.getElementById(id);
+  if (el.classList.contains('eq-screen')) {
+    el.classList.add('activo');
+  } else {
+    el.classList.add('activo');
+  }
+
+  window.scrollTo(0,0);
+}
+
+function iniciarGPS() {
+  if (!navigator.geolocation) { setGPS('lejos','⚠️ GPS no disponible.'); return; }
+  setGPS('buscando','Buscando tu ubicación GPS...');
+  watchId = navigator.geolocation.watchPosition(
+    pos => { verificarProximidad(pos.coords.latitude, pos.coords.longitude); },
+    () => { setGPS('lejos','⚠️ Sin acceso al GPS. Navega manualmente.'); },
+    {enableHighAccuracy:true,maximumAge:5000,timeout:10000}
+  );
+}
+
+function setGPS(estado,txt) {
+  const box=document.getElementById('gps-box');
+  const dot=document.getElementById('gps-dot');
+  const t=document.getElementById('gps-txt');
+  box.className='gps-status gps-'+(estado==='buscando'?'buscando':estado==='cerca'?'cerca':'lejos');
+  dot.className='gps-dot '+(estado==='buscando'?'amarillo':estado==='cerca'?'verde':'rojo');
+  t.textContent=txt;
+}
+
+function distanciaMetros(a,b,c,d){const R=6371000,dL=(c-a)*Math.PI/180,dG=(d-b)*Math.PI/180,x=Math.sin(dL/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dG/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+
+function verificarProximidad(lat,lng) {
+  const p=PARADAS[paradaActual];
+  const dist=Math.round(distanciaMetros(lat,lng,p.lat,p.lng));
+  if(dist<=80){setGPS('cerca',`✅ ¡Estás en ${p.nombre.split('→')[0].trim()}! (${dist}m)`);if(dist<=50)navigator.vibrate&&navigator.vibrate([200,100,200]);}
+  else setGPS('lejos',`📍 Faltan aprox. ${dist}m para la próxima parada`);
+}
+
+function renderParada() {
+  const p=PARADAS[paradaActual];
+  document.getElementById('pt-num').textContent=`Parada ${paradaActual+1} de ${PARADAS.length}`;
+  document.getElementById('pt-hora').textContent=p.hora;
+  document.getElementById('pt-nombre').textContent=p.nombre;
+  document.getElementById('pt-act').textContent=p.act;
+  document.getElementById('pt-modo').textContent=p.modo;
+  document.getElementById('pt-tiempo').textContent='⏱ '+p.tiempo;
+  document.getElementById('dato-txt').textContent=p.dato;
+  document.getElementById('pt-inner').style.background=`linear-gradient(135deg,${p.color[0]},${p.color[1]})`;
+  const dots=document.getElementById('prog-dots');
+  let html='';
+  PARADAS.forEach((_,i)=>{if(i>0)html+=`<div class="prog-linea ${i<=paradaActual?'hecha':''}"></div>`;html+=`<div class="prog-dot ${i<paradaActual?'hecha':i===paradaActual?'actual':''}"></div>`;});
+  dots.innerHTML=html;
+  document.getElementById('prog-txt').textContent=Math.round(((paradaActual+1)/PARADAS.length)*100)+'% del recorrido completado';
+  document.getElementById('tags-wrap').innerHTML=p.tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');
+  const fz=document.getElementById('foto-zona'),fp=document.getElementById('fpreview'),fph=document.getElementById('fph'),fc=document.getElementById('fcambiar');
+  if(fotos[paradaActual]){fp.src=fotos[paradaActual];fp.style.display='block';fph.style.display='none';fc.style.display='block';fz.classList.add('tiene');}
+  else{fp.style.display='none';fph.style.display='block';fc.style.display='none';fz.classList.remove('tiene');}
+  document.getElementById('btn-back').disabled=paradaActual===0;
+  setTimeout(iniciarMapaInline, 100);
+  const nb=document.getElementById('btn-next');
+  if(paradaActual===PARADAS.length-1){nb.textContent='🏆 Ver mi recuerdo';nb.onclick=mostrarFinal;nb.disabled=false;}
+  else{nb.textContent='Siguiente parada →';nb.onclick=()=>navParada(1);nb.disabled=false;}
+}
+
+function navParada(dir) {
+  paradaActual=Math.max(0,Math.min(PARADAS.length-1,paradaActual+dir));
+  renderParada();
+  window.scrollTo(0,0);
+}
+
+function cargarFoto(e) {
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{fotos[paradaActual]=ev.target.result;renderParada();toast('📸 ¡Foto guardada!');};
+  r.readAsDataURL(f);e.target.value='';
+}
+
+function mostrarFinal() {
+  if(watchId)navigator.geolocation.clearWatch(watchId);
+  const n=fotos.filter(f=>f).length;
+  document.getElementById('fstat-fotos').textContent=n;
+  document.getElementById('album-grid').innerHTML=PARADAS.map((p,i)=>
+    fotos[i]?`<div class="aitem"><img src="${fotos[i]}" alt="Foto ${i+1}"><div class="aitem-lbl">${p.nombre.substring(0,35)}</div></div>`
+    :`<div class="aitem aitem-empty">📍</div>`
+  ).join('');
+  mostrarScreen('s-final');
+}
+
+/* ─────────────────────────────────
+   LÓGICA ENCUESTA
+   ───────────────────────────────── */
+function iniciarEncuesta() {
+  preguntaActual = 0;
+  respuestas = {};
+  renderPregunta();
+  mostrarScreen('s-encuesta');
+}
+
+function renderPregunta() {
+  const q = PREGUNTAS[preguntaActual];
+  const total = PREGUNTAS.length;
+  const pct = Math.round(((preguntaActual+1)/total)*100);
+
+  // Header color dinámico
+  document.getElementById('eq-header').style.background = q.header.bg;
+  document.getElementById('eq-prog-fill').style.width = pct + '%';
+  document.getElementById('eq-paso').textContent = `Paso ${preguntaActual+1} de ${total}`;
+  document.getElementById('eq-emoji').textContent = q.emoji;
+  document.getElementById('eq-pregunta').innerHTML = `${q.pregunta}<br><span style="font-size:11px;color:#aaa;font-weight:400;">${q.nota||''}</span>`;
+
+  // Botón siguiente color
+  const btnNext = document.getElementById('eq-btn-next');
+  const colores = ['#e53935','#f57c00','#7b1fa2','#1565c0','#00796b','#d81b60','#6a1b9a','#0277bd','#558b2f','#b71c1c'];
+  btnNext.style.background = colores[preguntaActual] || '#333';
+  btnNext.textContent = preguntaActual === total-1 ? '✅ Enviar' : 'Siguiente →';
+  btnNext.disabled = respuestas[preguntaActual] === undefined;
+
+  document.getElementById('eq-btn-back').style.display = preguntaActual === 0 ? 'none' : 'block';
+
+  // Render opciones
+  const cont = document.getElementById('eq-opciones');
+  cont.className = q.color || '';
+
+  if (q.tipo === 'chips') {
+    const sel = respuestas[preguntaActual];
+    cont.innerHTML = `<div class="eq-chips">${q.opciones.map((op,i)=>`<div class="eq-chip ${sel===i?'sel':''}" onclick="selChip(${i})">${op}</div>`).join('')}</div>`;
+  } else if (q.tipo === 'texto') {
+    const val = respuestas[preguntaActual] || '';
+    cont.innerHTML = `<textarea class="eq-textarea" id="eq-ta" placeholder="${q.placeholder||''}" oninput="selTexto(this.value)">${val}</textarea>`;
+    btnNext.disabled = !val.trim();
+  }
+
+  window.scrollTo(0,0);
+}
+
+function selChip(i) {
+  respuestas[preguntaActual] = i;
+  renderPregunta();
+}
+
+function selTexto(v) {
+  respuestas[preguntaActual] = v;
+  document.getElementById('eq-btn-next').disabled = !v.trim();
+}
+
+function navEncuesta(dir) {
+  if (dir === 1) {
+    if (respuestas[preguntaActual] === undefined && PREGUNTAS[preguntaActual].tipo !== 'texto') return;
+    if (PREGUNTAS[preguntaActual].tipo === 'texto' && !String(respuestas[preguntaActual]||'').trim()) return;
+    if (preguntaActual === PREGUNTAS.length - 1) {
+      mostrarGracias(); return;
+    }
+    preguntaActual++;
+  } else {
+    if (preguntaActual === 0) { mostrarScreen('s-final'); return; }
+    preguntaActual--;
+  }
+  renderPregunta();
+}
+
+function mostrarGracias() {
+  document.getElementById('eq-header').style.background = 'linear-gradient(135deg,#1a7a2a,#f5c800)';
+  document.getElementById('eq-prog-fill').style.width = '100%';
+  document.getElementById('eq-body').style.display = 'none';
+  document.getElementById('eq-gracias-body').style.display = 'block';
+  document.getElementById('eq-btn-back').style.display = 'none';
+  // Reemplazar nav con botones: compartir fotos + salir
+  document.getElementById('eq-nav').innerHTML = `
+    <button class="btn-wa" style="flex:1;padding:14px;border-radius:14px;border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#25a83a,#1a7a2a);margin-right:8px;" onclick="compartirFotosYSalir()">📸 Compartir fotos</button>
+    <button style="padding:14px 18px;border-radius:14px;border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;background:#333;" onclick="salirApp()">✖ Salir</button>
+  `;
+}
+
+async function compartirFotosYSalir() {
+  await compartirConFotos('wa');
+  // Después de compartir → solo salir
+  document.getElementById('eq-nav').innerHTML = `
+    <button style="width:100%;padding:14px;border-radius:14px;border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;background:#333;" onclick="salirApp()">✖ Salir</button>
+  `;
+}
+
+function compartirWA() {
+  const n=fotos.filter(f=>f).length;
+  const txt=`¡Acabo de completar la ruta turística Cali MICE: Entre Patrimonio y Cultura! 🗺️\n7 paradas · 4 horas de experiencias memorables en Santiago de Cali.\n${n>0?`Registré ${n} momento(s) especiales. `:''}#CaliMICE #TurismoMICE #Cali`;
+  if(navigator.share){navigator.share({title:'Cali MICE – Mi recorrido',text:txt}).catch(()=>{});}
+  else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+
+
+
+function salirApp() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+    // Fallback si window.close() no funciona
+    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;text-align:center;padding:2rem;"><div><div style="font-size:48px;margin-bottom:1rem;">👋</div><div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:0.5rem;">¡Hasta pronto!</div><div style="font-size:14px;color:#555;">Gracias por recorrer Cali MICE con nosotros.</div></div></div>';
+  }
+}
+
+function toast(msg) {
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function enfocarSiguientes() {
+  if (!mapaLeaflet) return;
+  const desde = paradaActual;
+  const hasta = Math.min(paradaActual + 2, PARADAS.length - 1);
+  const pts = [];
+  for (let i = desde; i <= hasta; i++) {
+    pts.push([PARADAS[i].lat, PARADAS[i].lng]);
+  }
+  if (pts.length > 1) {
+    mapaLeaflet.fitBounds(L.latLngBounds(pts), {padding:[40,40], animate:true, duration:1.2});
+  } else {
+    mapaLeaflet.setView(pts[0], 16, {animate:true, duration:1.2});
+  }
+}
+
+/* ─────────────────────────────────
+   MAPA INLINE
+   ───────────────────────────────── */
+let mapaLeaflet = null;
+let mapaMarkerUsuario = null;
+let mapaWatchId = null;
+
+function iniciarMapaInline() {
+  const contenedor = document.getElementById('mapa-inline');
+  if (!contenedor) return;
+
+  if (mapaLeaflet) {
+    mapaLeaflet.remove();
+    mapaLeaflet = null;
+    mapaMarkerUsuario = null;
+  }
+
+  mapaLeaflet = L.map('mapa-inline', {
+    zoomControl: false,
+    attributionControl: false,
+    dragging: true,
+    scrollWheelZoom: false
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(mapaLeaflet);
+
+  // Línea de ruta
+  const coords = PARADAS.map(p => [p.lat, p.lng]);
+  L.polyline(coords, {color:'#f57c00', weight:4, opacity:0.9, dashArray:'8,6'}).addTo(mapaLeaflet);
+
+  // Marcadores
+  PARADAS.forEach((p, i) => {
+    let html;
+    if (i < paradaActual) {
+      html = `<div style="width:26px;height:26px;border-radius:50%;background:#1a7a2a;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">${i+1}</div>`;
+    } else if (i === paradaActual) {
+      html = `<div style="width:32px;height:32px;border-radius:50%;background:#f5c800;border:3px solid #f57c00;box-shadow:0 0 0 5px rgba(245,200,0,0.3);display:flex;align-items:center;justify-content:center;color:#0d1f0d;font-size:12px;font-weight:700;">${i+1}</div>`;
+    } else {
+      html = `<div style="width:22px;height:22px;border-radius:50%;background:#ccc;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;color:#555;font-size:10px;font-weight:700;">${i+1}</div>`;
+    }
+    const icono = L.divIcon({className:'', html, iconSize:[32,32], iconAnchor:[16,16]});
+    L.marker([p.lat, p.lng], {icon: icono})
+      .addTo(mapaLeaflet)
+      .bindPopup(`<b style="font-size:12px;">P${i+1} · ${p.nombre.split('→')[0].trim()}</b><br><span style="font-size:11px;color:#555;">${p.hora}</span>`, {maxWidth:180});
+  });
+
+  // Mostrar siempre la parada actual + las 2 siguientes
+  mapaLeaflet.invalidateSize();
+  enfocarSiguientes();
+
+  // GPS usuario
+  if (navigator.geolocation) {
+    if (mapaWatchId) navigator.geolocation.clearWatch(mapaWatchId);
+    mapaWatchId = navigator.geolocation.watchPosition(pos => {
+      const {latitude: lat, longitude: lng} = pos.coords;
+      const iconUsuario = L.divIcon({
+        className:'',
+        html:'<div style="width:16px;height:16px;border-radius:50%;background:#e53935;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(229,57,53,0.25);"></div>',
+        iconSize:[16,16], iconAnchor:[8,8]
+      });
+      if (mapaMarkerUsuario) {
+        mapaMarkerUsuario.setLatLng([lat, lng]);
+      } else {
+        mapaMarkerUsuario = L.marker([lat, lng], {icon: iconUsuario})
+          .addTo(mapaLeaflet)
+          .bindPopup('<b style="font-size:12px;">📍 Tú estás aquí</b>');
+      }
+    }, () => {}, {enableHighAccuracy:true, maximumAge:5000});
+  }
+}
+
+</script>
+</body>
+</html>
